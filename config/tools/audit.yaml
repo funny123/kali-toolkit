@@ -1,0 +1,74 @@
+schema_version: 1
+group:
+  id: "audit"
+  name: "本地系统安全审计"
+tools:
+  - id: "lynis"
+    name: "lynis"
+    executable: "lynis"
+    package: "lynis"
+    description: "本机系统审计"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["audit", "system", "--no-colors"]
+    help:
+      description: "本机系统审计"
+    version_args: ["show", "version"]
+  - id: "chkrootkit"
+    name: "chkrootkit"
+    executable: "chkrootkit"
+    package: "chkrootkit"
+    description: "本机 rootkit 检查"
+    enabled: true
+    requires_root: true
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-q"]
+    help:
+      description: "本机 rootkit 检查"
+  - id: "rkhunter"
+    name: "rkhunter"
+    executable: "rkhunter"
+    package: "rkhunter"
+    description: "本机 rootkit 检查"
+    enabled: true
+    requires_root: true
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["--check", "--skip-keypress", "--nocolors", "--nolog", "--no-mail-on-warning"]
+    help:
+      description: "本机 rootkit 检查"
+    version_args: ["--version"]
+  - id: "debsums"
+    name: "debsums"
+    executable: "debsums"
+    package: "debsums"
+    description: "验证本机软件包校验和"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-s"]
+    help:
+      description: "验证本机软件包校验和"
+    version_args: ["--version"]
+  - id: "auditctl"
+    name: "auditctl"
+    executable: "auditctl"
+    package: "auditd"
+    description: "读取本机 Linux 审计状态"
+    enabled: true
+    requires_root: true
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-s"]
+    help:
+      description: "读取本机 Linux 审计状态"
+    version_args: ["-v"]

@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+/projects/*
+/logs/*
+/reports/*
+/cache/*
+!/projects/.gitkeep
+!/logs/.gitkeep
+!/reports/.gitkeep
+!/cache/.gitkeep

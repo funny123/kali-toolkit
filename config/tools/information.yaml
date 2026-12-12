@@ -1,0 +1,75 @@
+schema_version: 1
+group:
+  id: "information"
+  name: "信息收集"
+tools:
+  - id: "whois"
+    name: "whois"
+    executable: "whois"
+    package: "whois"
+    description: "域名注册信息查询"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "域名注册信息查询"
+    blocked_reason: "本版未接入受约束的查询或路径检查模式"
+  - id: "dig"
+    name: "dig"
+    executable: "dig"
+    package: "bind9-dnsutils"
+    description: "DNS 查询"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "DNS 查询"
+    blocked_reason: "本版未接入受约束的查询或路径检查模式"
+  - id: "nslookup"
+    name: "nslookup"
+    executable: "nslookup"
+    package: "bind9-dnsutils"
+    description: "DNS 查询"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "DNS 查询"
+    blocked_reason: "本版未接入受约束的查询或路径检查模式"
+  - id: "host"
+    name: "host"
+    executable: "host"
+    package: "bind9-host"
+    description: "DNS 查询"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "DNS 查询"
+    blocked_reason: "本版未接入受约束的查询或路径检查模式"
+  - id: "traceroute"
+    name: "traceroute"
+    executable: "traceroute"
+    package: "traceroute"
+    description: "网络路径分析"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "网络路径分析"
+    blocked_reason: "本版未接入受约束的查询或路径检查模式"

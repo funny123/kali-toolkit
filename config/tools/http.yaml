@@ -1,0 +1,52 @@
+schema_version: 1
+group:
+  id: "http"
+  name: "HTTP 请求调试"
+tools:
+  - id: "curl-http"
+    name: "curl"
+    executable: "curl"
+    package: "curl"
+    description: "对单个 URL 执行 HEAD 调试"
+    enabled: true
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields:
+      - id: "url"
+        label: "目标 URL"
+        type: "url"
+        required: true
+        default: "http://127.0.0.1"
+    args: ["{url}"]
+    help:
+      description: "对单个 URL 执行 HEAD 调试"
+    version_args: ["--version"]
+  - id: "http"
+    name: "http"
+    executable: "http"
+    package: "httpie"
+    description: "HTTP 客户端"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "HTTP 客户端"
+    blocked_reason: "本版未接入受约束的传输模式"
+  - id: "wget"
+    name: "wget"
+    executable: "wget"
+    package: "wget"
+    description: "HTTP 客户端"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "HTTP 客户端"
+    blocked_reason: "本版未接入受约束的传输模式"

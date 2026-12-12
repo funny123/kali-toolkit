@@ -1,0 +1,189 @@
+schema_version: 1
+group:
+  id: "forensic"
+  name: "文件与取证分析"
+tools:
+  - id: "file"
+    name: "file"
+    executable: "file"
+    package: "file"
+    description: "文件类型"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "文件类型"
+    version_args: ["--version"]
+  - id: "strings"
+    name: "strings"
+    executable: "strings"
+    package: "binutils"
+    description: "提取可打印字符串"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["-a", "{file}"]
+    help:
+      description: "提取可打印字符串"
+    version_args: ["--version"]
+  - id: "sha256sum"
+    name: "sha256sum"
+    executable: "sha256sum"
+    package: "coreutils"
+    description: "SHA-256 校验和"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "SHA-256 校验和"
+    version_args: ["--version"]
+  - id: "sha512sum"
+    name: "sha512sum"
+    executable: "sha512sum"
+    package: "coreutils"
+    description: "SHA-512 校验和"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "SHA-512 校验和"
+    version_args: ["--version"]
+  - id: "md5sum"
+    name: "md5sum"
+    executable: "md5sum"
+    package: "coreutils"
+    description: "MD5 校验和"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "MD5 校验和"
+    version_args: ["--version"]
+  - id: "exiftool"
+    name: "exiftool"
+    executable: "exiftool"
+    package: "libimage-exiftool-perl"
+    description: "读取文件元数据"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "读取文件元数据"
+    version_args: ["-ver"]
+  - id: "readelf"
+    name: "readelf"
+    executable: "readelf"
+    package: "binutils"
+    description: "查看 ELF 文件头"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["-h", "{file}"]
+    help:
+      description: "查看 ELF 文件头"
+    version_args: ["--version"]
+  - id: "objdump"
+    name: "objdump"
+    executable: "objdump"
+    package: "binutils"
+    description: "查看目标文件头"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["-f", "{file}"]
+    help:
+      description: "查看目标文件头"
+    version_args: ["--version"]
+  - id: "hexdump"
+    name: "hexdump"
+    executable: "hexdump"
+    package: "bsdextrautils"
+    description: "十六进制查看前 4096 字节"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["-C", "-n", "4096", "{file}"]
+    help:
+      description: "十六进制查看前 4096 字节"
+    version_args: ["--version"]
+  - id: "yara"
+    name: "yara"
+    executable: "yara"
+    package: "yara"
+    description: "使用本地规则检查本地文件"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "rule"
+        label: "YARA 源规则"
+        type: "file"
+        required: true
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["{rule}", "{file}"]
+    help:
+      description: "使用本地规则检查本地文件"
+    version_args: ["--version"]

@@ -1,0 +1,11 @@
+project:
+  name: 本地默认范围
+  authorized: false
+scope:
+  allowed_hosts:
+    - 127.0.0.1
+    - "::1"
+  allowed_urls:
+    - http://127.0.0.1
+  allowed_cidrs: []
+  excluded_hosts: []

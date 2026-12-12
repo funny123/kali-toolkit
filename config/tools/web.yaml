@@ -1,0 +1,52 @@
+schema_version: 1
+group:
+  id: "web"
+  name: "Web 安全检测"
+tools:
+  - id: "whatweb"
+    name: "whatweb"
+    executable: "whatweb"
+    package: "whatweb"
+    description: "网站技术栈识别"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "网站技术栈识别"
+    blocked_reason: "目录索引条目"
+  - id: "nikto"
+    name: "nikto"
+    executable: "nikto"
+    package: "nikto"
+    description: "Web 配置扫描"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "Web 配置扫描"
+    blocked_reason: "目录索引条目"
+  - id: "curl-head"
+    name: "curl"
+    executable: "curl"
+    package: "curl"
+    description: "HTTP 响应头检查"
+    enabled: true
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields:
+      - id: "url"
+        label: "目标 URL"
+        type: "url"
+        required: true
+        default: "http://127.0.0.1"
+    args: ["{url}"]
+    help:
+      description: "HTTP 响应头检查"
+    version_args: ["--version"]

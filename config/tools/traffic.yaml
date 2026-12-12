@@ -1,0 +1,59 @@
+schema_version: 1
+group:
+  id: "traffic"
+  name: "网络流量分析"
+tools:
+  - id: "tcpdump"
+    name: "tcpdump"
+    executable: "tcpdump"
+    package: "tcpdump"
+    description: "读取已有 PCAP"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地 PCAP 文件"
+        type: "file"
+        required: true
+    args: ["-nn", "-c", "200", "-r", "{file}"]
+    help:
+      description: "读取已有 PCAP"
+    version_args: ["--version"]
+  - id: "tshark"
+    name: "tshark"
+    executable: "tshark"
+    package: "tshark"
+    description: "读取已有 PCAP"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地 PCAP 文件"
+        type: "file"
+        required: true
+    args: ["-n", "-c", "200", "-r", "{file}"]
+    help:
+      description: "读取已有 PCAP"
+    version_args: ["--version"]
+  - id: "capinfos"
+    name: "capinfos"
+    executable: "capinfos"
+    package: "wireshark-common"
+    description: "查看捕获文件摘要"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地 PCAP 文件"
+        type: "file"
+        required: true
+    args: ["{file}"]
+    help:
+      description: "查看捕获文件摘要"
+    version_args: ["--version"]

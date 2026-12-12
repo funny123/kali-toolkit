@@ -1,0 +1,116 @@
+schema_version: 1
+group:
+  id: "system"
+  name: "系统网络工具"
+tools:
+  - id: "system-ip"
+    name: "ip"
+    executable: "ip"
+    package: "iproute2"
+    description: "读取本地路由"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["route", "show"]
+    help:
+      description: "读取本地路由"
+    version_args: ["-V"]
+  - id: "system-ss"
+    name: "ss"
+    executable: "ss"
+    package: "iproute2"
+    description: "读取本地套接字"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-ntu"]
+    help:
+      description: "读取本地套接字"
+    version_args: ["-V"]
+  - id: "system-lsof"
+    name: "lsof"
+    executable: "lsof"
+    package: "lsof"
+    description: "读取本地打开文件"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-nP"]
+    help:
+      description: "读取本地打开文件"
+  - id: "system-df"
+    name: "df"
+    executable: "df"
+    package: "coreutils"
+    description: "查看磁盘用量"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-h"]
+    help:
+      description: "查看磁盘用量"
+    version_args: ["--version"]
+  - id: "system-free"
+    name: "free"
+    executable: "free"
+    package: "procps"
+    description: "查看内存用量"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-h"]
+    help:
+      description: "查看内存用量"
+    version_args: ["--version"]
+  - id: "system-ps"
+    name: "ps"
+    executable: "ps"
+    package: "procps"
+    description: "查看本机进程"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-eo", "pid,user,comm"]
+    help:
+      description: "查看本机进程"
+    version_args: ["--version"]
+  - id: "system-journalctl"
+    name: "journalctl"
+    executable: "journalctl"
+    package: "systemd"
+    description: "查看最近 100 条本机日志"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["--no-pager", "-n", "100"]
+    help:
+      description: "查看最近 100 条本机日志"
+    version_args: ["--version"]
+  - id: "system-systemctl"
+    name: "systemctl"
+    executable: "systemctl"
+    package: "systemd"
+    description: "查看失败单元"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["--failed", "--no-pager"]
+    help:
+      description: "查看失败单元"
+    version_args: ["--version"]

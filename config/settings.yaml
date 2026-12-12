@@ -1,0 +1,22 @@
+app:
+  name: Kali Security Toolkit
+  version: 2.0.0
+  language: zh_CN
+ui:
+  backend: dialog
+  fallback: text
+  theme: default
+execution:
+  default_timeout: 300
+  confirm_before_run: true
+  require_authorized_scope: true
+logging:
+  enabled: true
+  retention_days: 30
+report:
+  default_format: markdown
+ai:
+  enabled: false
+  provider: ollama
+  endpoint: http://127.0.0.1:11434
+  model: qwen2.5:7b-instruct

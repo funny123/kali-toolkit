@@ -1,0 +1,66 @@
+schema_version: 1
+group:
+  id: "network"
+  name: "网络安全扫描"
+tools:
+  - id: "nmap"
+    name: "nmap"
+    executable: "nmap"
+    package: "nmap"
+    description: "端口及服务扫描"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "端口及服务扫描"
+    blocked_reason: "目录索引条目"
+  - id: "ping"
+    name: "ping"
+    executable: "ping"
+    package: "iputils-ping"
+    description: "单目标连通性检查"
+    enabled: true
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields:
+      - id: "host"
+        label: "目标 IP"
+        type: "host"
+        required: true
+        default: "127.0.0.1"
+    args: ["{host}"]
+    help:
+      description: "单目标连通性检查"
+    version_args: ["-V"]
+  - id: "ss"
+    name: "ss"
+    executable: "ss"
+    package: "iproute2"
+    description: "本地监听套接字"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["-lntu"]
+    help:
+      description: "本地监听套接字"
+    version_args: ["-V"]
+  - id: "ip"
+    name: "ip"
+    executable: "ip"
+    package: "iproute2"
+    description: "本地接口与地址"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields: []
+    args: ["address", "show"]
+    help:
+      description: "本地接口与地址"
+    version_args: ["-V"]

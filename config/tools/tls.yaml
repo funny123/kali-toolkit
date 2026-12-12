@@ -1,0 +1,70 @@
+schema_version: 1
+group:
+  id: "tls"
+  name: "SSL/TLS 安全检测"
+tools:
+  - id: "sslscan"
+    name: "sslscan"
+    executable: "sslscan"
+    package: "sslscan"
+    description: "TLS 配置扫描"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "TLS 配置扫描"
+    blocked_reason: "目录索引条目"
+  - id: "testssl-sh"
+    name: "testssl.sh"
+    executable: "testssl.sh"
+    package: "testssl.sh"
+    description: "TLS 配置扫描"
+    enabled: false
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields: []
+    args: []
+    help:
+      description: "TLS 配置扫描"
+    blocked_reason: "目录索引条目"
+  - id: "openssl"
+    name: "openssl"
+    executable: "openssl"
+    package: "openssl"
+    description: "查看本地 PEM 证书信息和有效期"
+    enabled: true
+    requires_root: false
+    network_access: false
+    timeout: 120
+    fields:
+      - id: "file"
+        label: "本地文件"
+        type: "file"
+        required: true
+    args: ["x509", "-noout", "-subject", "-issuer", "-dates", "-in", "{file}"]
+    help:
+      description: "查看本地 PEM 证书信息和有效期"
+    version_args: ["version"]
+  - id: "curl-tls"
+    name: "curl"
+    executable: "curl"
+    package: "curl"
+    description: "通过 HTTPS 验证服务器证书并查看响应头"
+    enabled: true
+    requires_root: false
+    network_access: true
+    timeout: 120
+    fields:
+      - id: "url"
+        label: "HTTPS URL"
+        type: "url"
+        required: true
+        default: "https://127.0.0.1"
+    args: ["{url}"]
+    help:
+      description: "通过 HTTPS 验证服务器证书并查看响应头"
+    version_args: ["--version"]
