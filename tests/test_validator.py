@@ -69,3 +69,26 @@ class ValidatorTests(unittest.TestCase):
         with patch("ui.shutil.which", return_value=None), patch("sys.stdin.isatty", return_value=True), \
                 patch("sys.stdout.isatty", return_value=True), patch("sys.stderr.isatty", return_value=True):
             self.assertIsNone(UI("dialog").dialog)
+
+    def test_dialog_theme_menu_size_and_hidden_tags(self):
+        import os
+        from unittest.mock import patch
+        from ui import THEME_FILE, fit
+
+        self.assertEqual(fit("选择 A", 6), "选择 A")
+        self.assertEqual(fit("选择工具", 5), "选择…")
+        ui = UI("text")
+        ui.dialog = "dialog"
+        options = [(str(index), f"工具 {index}") for index in range(15)]
+        with patch("ui.shutil.get_terminal_size", return_value=os.terminal_size((80, 26))), \
+                patch("ui.subprocess.run") as dialog:
+            dialog.return_value.returncode = 0
+            dialog.return_value.stdout = "4"
+            self.assertEqual(ui.menu("工具中心", options), "4")
+            argv = dialog.call_args.args[0]
+            self.assertIn("--no-tags", argv)
+            self.assertEqual(argv[argv.index("--menu") + 2:argv.index("--menu") + 5], ["23", "76", "15"])
+            self.assertEqual(dialog.call_args.kwargs["env"]["DIALOGRC"], str(THEME_FILE))
+        with patch("ui.shutil.get_terminal_size", return_value=os.terminal_size((24, 10))), \
+                patch.object(ui, "read", return_value="5"), patch("builtins.print"):
+            self.assertEqual(ui.menu("工具中心", options), "4")

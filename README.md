@@ -36,7 +36,7 @@ kali-toolkit --logs
 kali-toolkit --text
 ```
 
-- dialog 菜单使用方向键、Enter 和 Esc。dialog 缺失、非交互终端或指定 `--text` 时使用数字菜单，输入 0 返回。
+- dialog 菜单使用方向键、Enter 和 Esc。默认采用深色主题，可在 `settings.yaml` 中将 `ui.theme` 改为 `default` 使用终端的 dialog 配色。dialog 缺失、窗口小于 34 列 × 12 行、非交互终端或指定 `--text` 时使用数字菜单，输入 0 返回。
 - 工具管理中心可按安装状态浏览工具，搜索名称，查看配置帮助和版本，收藏工具，查看最近使用记录，以及验证或重载 YAML。
 - 选工具后依次编辑字段，设置超时和日志开关，再预览命令并确认。终端实时显示输出，Ctrl+C 会中断当前任务并返回菜单。
 - 日志支持日期、项目、工具和状态筛选，可查看、搜索、导出 ZIP 和确认删除。在系统设置中可按保留天数确认清理。
@@ -97,6 +97,7 @@ AI 配置仅预留接口。项目状态支持归档和恢复。日志保留期�
 ├── README.md
 ├── TEST_RESULTS.md
 ├── config/
+│   ├── dialog-dark.rc
 │   ├── groups.yaml
 │   ├── scope.yaml
 │   ├── settings.yaml

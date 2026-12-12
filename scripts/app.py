@@ -20,8 +20,12 @@ class Application:
         self.root = root
         self.data = data
         self.force_text = text
-        self.ui = UI("text" if text else data["settings"]["ui"]["backend"])
+        self.ui = self.make_ui()
         self.store = Store(root, data["scope"])
+
+    def make_ui(self):
+        settings = self.data["settings"]["ui"]
+        return UI("text" if self.force_text else settings["backend"], settings["theme"])
 
     def main(self):
         extras = {"10": ("工具管理中心", self.manager), "11": ("安全测试项目", self.projects),
@@ -72,10 +76,24 @@ class Application:
     def tool(self, tool):
         id = tool["id"]
         while True:
-            choice = self.ui.menu(tool["name"], [
-                ("run", "配置参数并执行"), ("help", "查看配置帮助"), ("version", "查询工具版本"),
-                ("favorite", "切换收藏"), ("toggle", "切换启用状态"), ("install", "查看安装方式")],
-                f"{tool['description']} · {'已安装' if executable(tool) else '未安装'}")
+            installed = bool(executable(tool))
+            active = self.active(tool)
+            favorite = id in self.store.state.get("favorites", [])
+            entries = []
+            if active and installed:
+                entries.append(("run", "配置参数并执行"))
+            entries.append(("help", "查看说明"))
+            if installed and tool.get("version_args"):
+                entries.append(("version", "查询版本"))
+            entries.append(("favorite", "取消收藏" if favorite else "收藏工具"))
+            if "blocked_reason" not in tool:
+                entries.append(("toggle", "停用配置" if active else "启用配置"))
+            if not installed:
+                entries.append(("install", "查看安装方式"))
+            state = "仅供查阅" if "blocked_reason" in tool else "可执行" if active else "已停用"
+            installed_label = "已安装" if installed else "未安装"
+            choice = self.ui.menu(tool["name"], entries,
+                                  f"{installed_label}  ·  {state}\n{tool['description']}")
             if choice is None:
                 return
             if choice == "run":
@@ -176,7 +194,7 @@ class Application:
             if choice == "reload":
                 self.data = data
                 self.store.default_scope = data["scope"]
-                self.ui = UI("text" if self.force_text else data["settings"]["ui"]["backend"])
+                self.ui = self.make_ui()
             self.ui.message("配置检查", f"有效配置 {len(data['tools'])} 条")
         elif choice in ("favorites", "recent"):
             self.tool_list([self.data["tools"][id] for id in self.store.state.get(choice, []) if id in self.data["tools"]])

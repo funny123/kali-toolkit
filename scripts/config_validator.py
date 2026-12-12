@@ -220,7 +220,7 @@ def catalog(root):
     rules = (
         ("app", "name", str, None), ("app", "version", str, None), ("app", "language", str, {"zh_CN"}),
         ("ui", "backend", str, {"dialog", "text"}), ("ui", "fallback", str, {"text"}),
-        ("ui", "theme", str, {"default"}),
+        ("ui", "theme", str, {"default", "dark"}),
         ("execution", "default_timeout", int, range(1, 86401)),
         ("execution", "confirm_before_run", bool, {True}),
         ("execution", "require_authorized_scope", bool, {True}),
