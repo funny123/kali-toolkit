@@ -28,9 +28,6 @@ class Application:
         return UI("text" if self.force_text else settings["backend"], settings["theme"])
 
     def main(self):
-        extras = {"10": ("工具管理中心", self.manager), "11": ("安全测试项目", self.projects),
-                  "12": ("历史执行日志", self.history), "13": ("安全报告管理", self.reports),
-                  "14": ("系统设置", self.settings)}
         while True:
             project = self.store.project()
             rules = project["scope"]
@@ -40,23 +37,34 @@ class Application:
                                        for x in rules["scope"][key]) or "无授权目标"
                 if rules["scope"]["excluded_hosts"]:
                     scope_text += "；排除 " + ", ".join(rules["scope"]["excluded_hosts"])
-            entries = [(key, f"{i:02d}  {group['name']}") for i, (key, group)
-                       in enumerate(self.data["groups"].items(), 1)]
-            entries += [(key, f"{key}  {label}") for key, (label, _) in extras.items()]
-            choice = self.ui.menu("KALI SECURITY TOOLKIT V2.0",
-                                  entries + [("00", "00  退出程序")],
-                                  f"项目 {project['name']} ｜ UID {os.geteuid()} ｜ 授权范围 {scope_text}")
-            if choice in (None, "00"):
+            tools = [tool for tool in self.data["tools"].values() if self.active(tool) and executable(tool)]
+            entries = [(f"tool:{tool['id']}", f"{tool['name']} · {tool['description']}") for tool in tools]
+            title = "KALI SECURITY TOOLKIT V2.0"
+            prompt = f"项目 {project['name']} ｜ UID {os.geteuid()} ｜ 授权范围 {scope_text}"
+            if not tools:
+                prompt = "没有可执行的已安装命令。可在管理中查看工具。"
+            choice = self.ui.menu(title, entries + [("manage", "管理"), ("exit", "退出程序")], prompt)
+            if choice in (None, "exit"):
                 return
             try:
-                if choice in extras:
-                    extras[choice][1]()
+                if choice == "manage":
+                    self.management()
                 else:
-                    self.tool_list([tool for tool in self.data["tools"].values() if tool["group"] == choice])
+                    self.execute(self.data["tools"][choice.removeprefix("tool:")])
             except (ValueError, OSError) as exc:
                 self.ui.message("操作失败", str(exc))
             except KeyboardInterrupt:
                 self.ui.message("操作已中断", "已返回主菜单")
+
+    def management(self):
+        actions = {"tools": ("工具管理", self.manager), "projects": ("项目与授权", self.projects),
+                   "logs": ("执行日志", self.history), "reports": ("报告", self.reports),
+                   "settings": ("设置", self.settings)}
+        while True:
+            choice = self.ui.menu("管理", [(key, label) for key, (label, _) in actions.items()])
+            if choice is None:
+                return
+            actions[choice][1]()
 
     def active(self, tool):
         return "blocked_reason" not in tool and self.store.state.get("enabled", {}).get(tool["id"], tool["enabled"])
@@ -97,10 +105,7 @@ class Application:
             if choice is None:
                 return
             if choice == "run":
-                if self.active(tool):
-                    self.form(dict(tool, enabled=True))
-                else:
-                    self.ui.message(tool["name"], tool.get("blocked_reason", "该配置已禁用"))
+                self.execute(tool)
             elif choice == "help":
                 help_data = tool.get("help", {})
                 self.ui.message(tool["name"], "\n".join(
@@ -133,61 +138,43 @@ class Application:
         ret = subprocess.call(["bash", str(self.root / "lib/dependency.sh"), "--install-official", package])
         self.ui.message("软件包安装", f"退出码 {ret}")
 
-    def form(self, tool):
+    def execute(self, tool):
+        check(self.active(tool), tool["id"], "该配置已禁用")
         project = self.store.project()
         check(project["status"] == "active", "project.status", "当前项目已归档")
         settings = self.data["settings"]
-        fields = {field["id"]: field for field in tool["fields"]}
-        current = {key: field.get("default") for key, field in fields.items()}
+        values = {}
+        for field in tool["fields"]:
+            while True:
+                try:
+                    raw = self.ui.field(tool["name"], field, field.get("default"))
+                    if raw is None:
+                        return
+                    values[field["id"]] = value(field, raw)
+                    break
+                except ValueError as exc:
+                    self.ui.message("参数错误", str(exc))
+
+        argv, masked, target = prepare(dict(tool, enabled=True), values, project["scope"])
+        if not self.ui.confirm("确认执行", shlex.join(masked)):
+            return
+        tool_version = version(tool)
+        secrets = secrets_for(tool, values)
         timeout = tool.get("timeout", settings["execution"]["default_timeout"])
-        save = settings["logging"]["enabled"]
-        while True:
-            entries = [(f"field:{key}", f"{field['label']} · "
-                        + ("[已脱敏]" if field.get("sensitive") and current[key] else str(current[key] if
-                           current[key] is not None else "未填写"))) for key, field in fields.items()]
-            entries += [("timeout", f"超时 {timeout} 秒"), ("save", f"保存日志 {'是' if save else '否'}"),
-                        ("run", "预览命令并执行"), ("help", "查看帮助")]
-            choice = self.ui.menu(tool["name"], entries, tool["description"])
-            try:
-                if choice is None:
-                    return
-                if choice.startswith("field:"):
-                    key = choice[6:]
-                    raw = self.ui.field(tool["name"], fields[key], current[key])
-                    if raw is not None:
-                        current[key] = value(fields[key], raw)
-                elif choice == "timeout":
-                    raw = self.ui.entry(tool["name"], "超时秒数", timeout)
-                    if raw is not None:
-                        timeout = value(dict(id="timeout", type="integer", required=True, min=1, max=86400), raw)
-                elif choice == "save":
-                    save = not save
-                elif choice == "help":
-                    self.ui.message(tool["name"], tool.get("help", {}).get("description", tool["description"]))
-                else:
-                    argv, masked, target = prepare(tool, current, project["scope"])
-                    if not self.ui.confirm("确认执行", shlex.join(masked)):
-                        continue
-                    tool_version = version(tool)
-                    secrets = secrets_for(tool, current)
-                    folder = self.store.new_log(project["id"]) if save else None
-                    record = run(argv, masked, tool, project["id"], target, timeout, folder, secrets, tool_version)
-                    if folder:
-                        write_json(folder / "metadata.json", record)
-                    recent = self.store.state.get("recent", [])
-                    self.store.save_state("recent", [tool["id"], *(x for x in recent if x != tool["id"])][:20])
-                    self.ui.message("执行完成", f"状态 {STATUS[record['status']]} ｜退出码 {record['exit_code']} "
-                                    f"｜耗时 {record['duration']} 秒\n日志 {folder or '未保存'}")
-                    if folder and self.ui.confirm("执行日志", "查看本次执行的日志？"):
-                        self.view_log(record)
-                    return
-            except (OSError, ValueError) as exc:
-                self.ui.message("执行或参数错误", str(exc))
+        folder = self.store.new_log(project["id"]) if settings["logging"]["enabled"] else None
+        record = run(argv, masked, tool, project["id"], target, timeout, folder, secrets, tool_version)
+        if folder:
+            write_json(folder / "metadata.json", record)
+        recent = self.store.state.get("recent", [])
+        self.store.save_state("recent", [tool["id"], *(key for key in recent if key != tool["id"])][:20])
+        self.ui.message("执行完成", f"{STATUS[record['status']]} ｜退出码 {record['exit_code']} "
+                        f"｜耗时 {record['duration']} 秒\n日志 {folder or '未保存'}")
 
     def manager(self):
         tools = list(self.data["tools"].values())
         choice = self.ui.menu("工具管理中心", [("all", "全部工具"), ("yes", "已安装"), ("no", "未安装"),
-                              ("search", "搜索工具名称"), ("favorites", "收藏"), ("recent", "最近使用"),
+                              ("groups", "按分类浏览"), ("search", "搜索工具名称"),
+                              ("favorites", "收藏"), ("recent", "最近使用"),
                               ("validate", "检查 YAML"), ("reload", "重新加载 YAML")])
         if choice in ("validate", "reload"):
             data = catalog(self.root / "config")
@@ -198,6 +185,10 @@ class Application:
             self.ui.message("配置检查", f"有效配置 {len(data['tools'])} 条")
         elif choice in ("favorites", "recent"):
             self.tool_list([self.data["tools"][id] for id in self.store.state.get(choice, []) if id in self.data["tools"]])
+        elif choice == "groups":
+            group = self.ui.menu("工具分类", [(key, info["name"]) for key, info in self.data["groups"].items()])
+            if group is not None:
+                self.tool_list([tool for tool in tools if tool["group"] == group])
         elif choice == "search":
             needle = self.ui.entry("工具搜索", "关键字")
             if needle is not None:

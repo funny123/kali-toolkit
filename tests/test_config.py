@@ -47,12 +47,12 @@ class ConfigTests(unittest.TestCase):
 
     def test_menu_start_exit_and_dialog_absence(self):
         # 非 TTY 时无论是否安装 dialog，应用均应进入数字菜单。
-        for selection in ("0\n", "15\n", ""):
+        for selection in ("0\n", ""):
             with self.subTest(selection=selection):
                 result = subprocess.run(["bash", str(ROOT / "kali-toolkit.sh")], input=selection, text=True,
                                         capture_output=True, timeout=5, check=True)
                 self.assertIn("KALI SECURITY TOOLKIT V2.0", result.stdout)
-                self.assertIn("文件与取证分析", result.stdout)
+                self.assertIn("管理", result.stdout)
                 self.assertIn("退出程序", result.stdout)
 
     def test_run_local_tool_from_main_menu(self):
@@ -64,13 +64,23 @@ class ConfigTests(unittest.TestCase):
                 shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns("__pycache__"))
             for name in ("VERSION", "kali-toolkit.sh"):
                 shutil.copy2(ROOT / name, root / name)
+            for path in (root / "config/tools").glob("*.yaml"):
+                if path.stem != "forensic":
+                    path.unlink()
+                    continue
+                data = yaml.safe_load(path.read_text(encoding="utf-8"))
+                data["tools"] = [tool for tool in data["tools"] if tool["id"] == "file"]
+                path.write_text(yaml.safe_dump(data), encoding="utf-8")
             input_file = root / "示例 ; 文本.txt"
             input_file.write_text("local sample\n", encoding="utf-8")
-            commands = ["8", "1", "1", "1", str(input_file), "4", "y", "n", "0", "0", "0"]
+            commands = ["1", str(input_file), "n",
+                        "1", str(root / "missing.txt"), str(input_file), "y", "0"]
             result = subprocess.run(["bash", str(root / "kali-toolkit.sh"), "--text"],
                                     input="\n".join(commands) + "\n", text=True,
                                     capture_output=True, timeout=10, check=True)
             self.assertIn("执行完成", result.stdout)
+            self.assertIn("参数错误", result.stdout)
+            self.assertNotIn("配置参数并执行", result.stdout)
             files = list((root / "logs").glob("default/*/*/metadata.json"))
             self.assertEqual(len(files), 1)
             record = json.loads(files[0].read_text(encoding="utf-8"))
